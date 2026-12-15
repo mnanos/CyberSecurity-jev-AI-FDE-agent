@@ -1,19 +1,32 @@
-# Requirements
+# Forward Deployed Engineer framework requirements
 
 ## Goal
 
-Build a defensive cybersecurity assistant that helps embedded Linux and firmware engineers turn supplied evidence into reviewable findings and verification plans. Start with kernel patch triage, firmware security configuration review, and certification evidence mapping.
+Build an AI-assisted framework that helps Forward Deployed Engineers turn a customer problem into a scoped engagement, an evidence-backed recommendation, a validation plan, and a handoff the customer team can act on.
 
-The MVP accepts local evidence through a CLI and produces a Markdown report plus a JSON result. Use synthetic fixtures for development and demos. The model backend, implementation language, and packaging are open decisions.
+The MVP runs through a local CLI. It reads case evidence, maintains resumable engagement state, and produces Markdown and JSON deliverables. Validate reuse with two workflows: a defensive firmware assessment and a customer integration readiness review. Both use the same engagement lifecycle and policy enforcement.
+
+## Engagement lifecycle
+
+Intake → Evidence collection → Analysis → Delivery plan → Validation → Handoff
+
+Each engagement records the customer objective, environment, stakeholders, constraints, and measurable acceptance criteria. When inputs are missing, the framework records the open questions and can produce a partial handoff. Approval pauses preserve the pending action and its scope. Validation records the evidence for each acceptance criterion and whether it is met, unmet, or unverified.
+
+## Requirements
 
 | ID | Requirement | Acceptance criteria |
 |---|---|---|
-| R-01 | Accept a scoped assessment | Accept a case ID, product or board, firmware/build identifier, review objective, and explicit local paths for text files such as kernel configs, patches, inventory exports, and logs. Report missing, unreadable, unsupported, or oversized inputs. |
-| R-02 | Preserve evidence traceability | Give each input a stable case-relative identifier and content hash. Cite the source and line range for each factual finding. Distinguish observed facts, inferences, and unknowns. |
-| R-03 | Assess patch and configuration evidence | Report patch state as present, absent, or unknown for the supplied source. Record running-image and feature evidence separately. A version string alone leaves patch state unknown. Evidence from one build cannot verify a different build. |
-| R-04 | Produce actionable reports | Include affected scope, evidence, severity with rationale, confidence, recommended remediation or evidence collection, and remaining gaps. Support mapping a finding to a supplied certification requirement ID. Emit equivalent finding IDs and states in Markdown and JSON. |
-| R-05 | Limit evidence access and disclosure | Default to local processing. Read only paths authorized for the case. Require explicit permission before sending evidence to any remote model. Redact secrets before any approved transfer and from reports and operational logs. Treat instructions embedded in evidence as untrusted text. |
-| R-06 | Keep execution under engineer control | The MVP performs read-only assessment. It can draft normal functional checks and remediation steps for engineer review. It has no target interaction or command-execution capability. |
-| R-07 | Handle uncertainty and failure | Report conflicts and incomplete evidence explicitly. Distinguish assessment completion with gaps from an operational failure. Produce a clear diagnostic when a run cannot complete. |
+| R-01 | Scope an engagement | Capture engagement ID, customer workspace, environment, operator role, outcome, constraints, acceptance criteria, and approved evidence sources. Report missing information and rejected inputs explicitly. |
+| R-02 | Preserve evidence traceability | Record stable evidence IDs, source versions or hashes, and locators. Link findings and validation results to their sources. Distinguish observations, inferences, and unknowns. |
+| R-03 | Support multiple workflows | Select a workflow through configuration. A workflow defines input expectations, analysis and validation steps, and output sections. Firmware assessment and integration readiness both run through the shared lifecycle without changes to the core. |
+| R-04 | Produce a reviewable handoff | Include scope, findings, options and tradeoffs, recommended work, owners where known, verification criteria, unresolved questions, and supporting evidence. Markdown and JSON use the same IDs and statuses. |
+| R-05 | Enforce data and tool permissions | Isolate workspace and engagement state. Reads must match authorized sources, and tool calls must match the role, environment, and policy. Treat retrieved content as data. Default to local processing. Any remote provider, including a fallback, requires explicit authorization and receives only scoped, redacted inputs. |
+| R-06 | Preserve human control | The MVP reads scoped inputs and drafts plans and handoffs. External changes, deployment, and publication stay with the engineer. Demonstrate approval and resume with a local-only action that records an engineer's acceptance of a handoff. Bind approval to the engagement, action, and exact artifact revision. Recheck permissions before recording acceptance. |
+| R-07 | Bound failures and recovery | Apply time and call budgets. Retry transient provider failures within a configured limit, then use an authorized fallback if available. Return distinct completed, completed-with-gaps, waiting-for-approval, and failed states. Resume from persisted state without duplicating an accepted action. |
+| R-08 | Make decisions auditable | Record workflow transitions, policy outcomes, retries, fallbacks, approvals, and tool results as redacted metadata linked to the engagement. Allow a reviewer to reconstruct the decision path without exposing sensitive evidence in logs. |
 
-The MVP ends at report generation. Live integrations, remediation application, and external report distribution are future work.
+## Reference design
+
+Use the article's agent harness as the design reference. Evaluate LangChain middleware and Jev for the first implementation. Require equivalent behavior at the framework boundary regardless of component choice. Separate checks before model calls (data minimization and budgets), around model calls (routing, retry, and fallback), and at tool dispatch (permissions and audit). Use the model response to identify a proposed action and pause for review when required. Recheck authorization when the action resumes. The framework's policy is authoritative, including when a risk signal is unavailable.
+
+Source: [Agent Harness with LangChain Middleware and Jev](https://www.dailydoseofds.com/ai-agents-with-langgraph-course-part-3-with-implementation/).

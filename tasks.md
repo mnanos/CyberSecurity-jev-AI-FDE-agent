@@ -1,12 +1,15 @@
 # Implementation tasks
 
-See [requirements.md](requirements.md) and [testing.md](testing.md). Complete tasks in order through T-04, then finish the reporting and release checks.
+See [requirements.md](requirements.md) and [testing.md](testing.md). The first release demonstrates that two customer workflows share one lifecycle, policy layer, and handoff format.
 
 | ID | Task | Requirements | Done when |
 |---|---|---|---|
-| T-01 | Define the CLI arguments, input manifest, finding schema, status values, and exit statuses. Capture the local model strategy and any opt-in remote backend design. | R-01, R-04, R-07 | Reviewers can validate an example manifest and JSON result. |
-| T-02 | Implement file validation and ingestion, evidence hashing, line numbering, secret redaction, and access restrictions. Add synthetic evidence fixtures. | R-01, R-02, R-05 | Valid inputs get references. Invalid paths and oversized inputs get clear diagnostics. |
-| T-03 | Implement source patch triage, separate runtime/build evidence and feature evidence, and certification requirement mapping. | R-02, R-03, R-04, R-07 | The synthetic cases produce traceable results, including unknown and conflicting states. |
-| T-04 | Wire the CLI to the analysis pipeline. Constrain it to read-only case inputs and enforce local-by-default processing. If a remote backend is provided, gate it before any evidence transfer. | R-05, R-06, R-07 | Embedded instructions cannot expand scope, trigger commands, or transmit case data. |
-| T-05 | Generate Markdown and JSON reports from the same validated findings. Document the status and confidence conventions in CLI help or usage docs. | R-02, R-04, R-07 | Both formats agree on finding IDs and states. Each claim can be traced to supplied evidence. |
-| T-06 | Automate the test matrix and run the complete workflow on synthetic cases. Have a firmware engineer review one sample report. | R-01–R-07 | The release gate in [testing.md](testing.md) passes and the sample report review is recorded. |
+| T-01 | Define the engagement manifest, role and environment context, evidence references, acceptance criteria, and run states. Specify the CLI and persisted state format. | R-01, R-02, R-07 | Sample manifests validate and each run state has a documented exit status and resume behavior. |
+| T-02 | Implement scoped ingestion, source versioning, workspace isolation, and redaction. Include local-file authorization and explicit remote-provider configuration. | R-02, R-05, R-08 | Evidence references resolve, logs omit fixture secrets, and one workspace cannot read another's evidence or state. |
+| T-03 | Implement the agent harness. Evaluate LangChain middleware and Jev against the linked article. Add tool dispatch checks, model budgets, transient retry, authorized fallback, and redacted audit events. | R-05, R-07, R-08 | Tests confirm policy checks run before tool effects and that retry and fallback do not bypass scope or call budgets. |
+| T-04 | Implement a persisted approval pause for local handoff acceptance. On resume, check the approving identity, pending action, artifact revision, and current policy. Record the decision idempotently. | R-06, R-07, R-08 | Valid approval records acceptance once. Denied, changed, or replayed requests do not create an additional acceptance. |
+| T-05 | Implement firmware assessment and integration readiness as workflow configurations. Use source/build evidence and certification references for firmware. Use API contracts, mapping samples, and staging constraints for integration. | R-01–R-04 | Both workflows run through the same CLI and produce scope, findings, validation results, and next steps without core changes. |
+| T-06 | Render Markdown and JSON from the same validated result. Include the acceptance matrix, work owners and dependencies, evidence references, and a customer-facing handoff summary. | R-02, R-04, R-08 | Both formats agree on IDs and statuses, and a reviewer can trace acceptance and findings back to evidence. |
+| T-07 | Add the test matrix to CI and run both sample engagements end to end. Review the handoffs with an engineer acting as the customer counterpart. | R-01–R-08 | The release gate passes and the sample review records any gaps and their owners. |
+
+Harness reference: [Agent Harness with LangChain Middleware and Jev](https://www.dailydoseofds.com/ai-agents-with-langgraph-course-part-3-with-implementation/).

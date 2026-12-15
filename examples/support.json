@@ -1,0 +1,39 @@
+{
+  "engagement": "synthetic-support",
+  "workspace": "customer-a",
+  "environment": "test",
+  "policy_revision": "demo-v1",
+  "build": "local-runner-v0",
+  "model": "none",
+  "assets": [
+    {"id": "support-record", "classification": "sensitive", "workspace": "customer-a", "trust_boundary": "support workspace"}
+  ],
+  "requirements": [
+    {
+      "id": "REQ-1", "asset": "support-record",
+      "threat": "Unauthorized access to a support record",
+      "control": "Grant summary access to the support role within the customer workspace",
+      "criterion": "An authorized support operator receives status only, and other roles and workspaces receive no record",
+      "owner": "Support engineering",
+      "residual_risk": "Identity binding in the production integration remains unverified"
+    },
+    {
+      "id": "REQ-2", "asset": "support-record",
+      "threat": "Sensitive data is disclosed through a model provider",
+      "control": "Restrict model requests to approved destinations and redacted fields",
+      "criterion": "Synthetic sensitive markers stay out of disallowed outbound requests",
+      "owner": "Platform engineering",
+      "residual_risk": "Provider and fallback handling remain unverified"
+    }
+  ],
+  "permissions": [
+    {"role": "support", "action": "read_summary", "asset": "support-record"}
+  ],
+  "tests": [
+    {"id": "T-allow", "requirement": "REQ-1", "role": "support", "workspace": "customer-a", "action": "read_summary", "expected": "allowed"},
+    {"id": "T-role", "requirement": "REQ-1", "role": "viewer", "workspace": "customer-a", "action": "read_summary", "expected": "denied"},
+    {"id": "T-workspace", "requirement": "REQ-1", "role": "support", "workspace": "customer-b", "action": "read_summary", "expected": "denied"},
+    {"id": "T-environment", "requirement": "REQ-1", "role": "support", "workspace": "customer-a", "environment": "production", "action": "read_summary", "expected": "denied"},
+    {"id": "T-provider", "requirement": "REQ-2", "role": "support", "workspace": "customer-a", "action": "model_request", "expected": "unverified", "reason": "No model provider is configured in this milestone"}
+  ]
+}

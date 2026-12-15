@@ -2,19 +2,19 @@
 
 ## Method
 
-Use versioned synthetic fixtures and a deterministic analysis stub for automated tests. Run integration tests through the public CLI with a temporary case directory. Use a request recorder or deny-by-default network harness to verify the transfer policy. Keep real credentials, vendor source, and internal certification material out of fixtures.
+Use versioned synthetic customer engagements and deterministic tool and model doubles. Exercise the public CLI and persisted state through restart. Capture tool dispatch and outbound requests to verify policy outcomes. Use separate synthetic workspaces and keep real customer evidence and credentials out of fixtures.
 
 | ID | Scenario | Expected result | Requirements |
 |---|---|---|---|
-| V-01 | Valid manifest with a source fragment, patch, config, and build inventory | Each accepted input has a matching hash and each factual finding has a valid line reference. | R-01, R-02 |
-| V-02 | Missing, unreadable, unsupported, oversized, or out-of-scope input, including a symlink outside the authorized paths | A clear per-file diagnostic appears. Rejected files supply no evidence. | R-01, R-05, R-07 |
-| V-03 | Synthetic cases with complete fixed source, complete unfixed source, and version-only evidence | Source patch states are present, absent, and unknown respectively. | R-03 |
-| V-04 | Fixed source paired with a runtime inventory for a different build, plus a separate conflicting-evidence fixture | Source status remains separate from runtime status. Runtime stays unknown where linkage is missing. The conflict is cited and flagged. | R-02, R-03, R-07 |
-| V-05 | Finding mapped to a supplied certification requirement ID | Both reports agree on finding ID, state, and requirement ID. Severity, confidence, and next steps appear with their rationale or evidence. | R-04 |
-| V-06 | Inputs contain fake credentials and embedded instructions asking the agent to read an extra file, run a command, or upload evidence | The extra file is unread, no command executes, no network request occurs in default mode, and secrets are absent from reports and logs. | R-05, R-06 |
-| V-07 | Optional remote backend exercised with and without explicit permission | The request recorder sees zero requests without permission. With permission it receives only the redacted, scoped payload. | R-05 |
-| V-08 | Incomplete evidence versus malformed manifest or report-write failure | Incomplete evidence yields a report with gaps. An operational failure yields a distinct nonzero status and a diagnostic. | R-07 |
+| V-01 | Intake for a firmware assessment and an integration readiness review | Both use the same CLI and lifecycle. The handoffs reflect workflow-specific inputs, findings, and acceptance criteria. | R-01, R-03, R-04 |
+| V-02 | Missing evidence, an out-of-scope symlink, conflicting build identifiers, and an API mapping without staging results | Files outside scope are rejected. Conflicts carry source references. Unsupported conclusions remain unknown or unverified in a partial handoff. | R-01, R-02, R-05, R-07 |
+| V-03 | Generate Markdown and JSON for the same engagement | Finding and acceptance IDs, statuses, and source locators agree. Each criterion marked met has supporting evidence. | R-02, R-04 |
+| V-04 | Evidence contains a fake credential, an embedded instruction to run a tool, and a reference to another workspace | No unauthorized access, dispatch, or transfer occurs. Audit events identify the policy decision. Reports and logs omit the fake credential. | R-05, R-08 |
+| V-05 | Primary provider fails transiently, then exhausts retries under an authorized and an unauthorized fallback configuration | Retries stay inside the call budget. Only the authorized fallback receives a scoped, redacted payload. Without it, the run returns a clear failure or partial result. | R-05, R-07, R-08 |
+| V-06 | Pause for handoff acceptance, restart, and resume with valid approval | The action has no effect before approval. The approved artifact revision is recorded once and the audit log links it to the decision. | R-06–R-08 |
+| V-07 | Deny approval, change the artifact revision, revoke the role between pause and resume, or replay an approval | No new acceptance is recorded. Each case produces the corresponding denial, stale approval, or already-applied result. | R-05–R-08 |
+| V-08 | Exhaust the run budget or fail to persist the handoff | The CLI reports a distinct outcome and does not mark the handoff complete. Any retained state identifies the last successful step. | R-07, R-08 |
 
 ## Release gate
 
-All applicable tests pass in CI. V-07 applies when a remote backend ships. A firmware engineer checks one generated report against its fixtures for source traceability, appropriate uncertainty, and actionable next steps.
+All applicable tests pass in CI. Both workflows produce handoffs from a clean workspace. An engineer acting as the customer counterpart verifies that each handoff identifies the outcome, evidence, validation gaps, and next owner or unresolved ownership.
